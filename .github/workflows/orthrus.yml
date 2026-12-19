@@ -1,0 +1,30 @@
+# End-to-end test of the ORTHRUS GitHub Action (hamidmatiny/orthrus ADR-0036), pinned by
+# full commit SHA. The fixtures are hand-made test agents copied from the ORTHRUS bench/dev set.
+name: orthrus
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: orthrus
+        uses: hamidmatiny/orthrus@caf80194396bde03609f403eed9b03d5f04673b4 # main after Phase 12
+        with:
+          path: fixtures
+          as-of: "2026-12-01"
+      - name: Show the Action's outputs
+        env:
+          EXIT_CODE: ${{ steps.orthrus.outputs.exit-code }}
+          REPORT_DIR: ${{ steps.orthrus.outputs.report-dir }}
+        run: |
+          echo "exit-code=$EXIT_CODE"
+          ls "$REPORT_DIR"
